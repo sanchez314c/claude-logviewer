@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code Chat Log Viewer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Floating elements on right side -->
+        <div class="floating-header">
+            <img src="claude-code-header.png" alt="Claude Code" class="floating-logo">
+            <div class="floating-controls">
+                <button id="settings-btn" title="Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
+                    </svg>
+                </button>
+                <button id="refresh-btn" title="Refresh data">
+                    <img src="refresh-icon.png" alt="Refresh" class="refresh-icon">
+                </button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <nav class="sidebar">
+                <div class="search-container">
+                    <input type="text" id="search-input" placeholder="Search...">
+                </div>
+                <div class="date-filter">
+                    <label for="date-filter">Filter by date:</label>
+                    <select id="date-filter">
+                        <option value="all">All dates</option>
+                        <!-- Will be populated dynamically -->
+                    </select>
+                </div>
+                <div class="conversation-list" id="conversation-list">
+                    <!-- Will be populated dynamically -->
+                    <div class="loading">Loading conversations...</div>
+                </div>
+            </nav>
+            
+            <main class="content-view">
+                <div id="conversation-view">
+                    <div class="initial-message">
+                        <h2>Welcome to Claude Code Chat Log Viewer</h2>
+                        <p><strong>🔍 Smart Search & Navigation:</strong> Use the search box to instantly identify chats with specific keywords. Filter by date for quick access to conversations from any timeframe.</p>
+                        <p><strong>🤖 AI-Powered Summaries:</strong> Add your Anthropic API key in settings to generate real-time detailed summaries of your conversation threads. Get intelligent analysis of main topics, decisions, and action items.</p>
+                        <p><strong>🔄 Real-Time Sync:</strong> Press the refresh button to sync with your latest Claude Code chats in real-time. Stay up-to-date with all your conversations automatically.</p>
+                        <p><strong>📥 Export Options:</strong> Export conversations in multiple formats including Markdown, PDF, JSON, and plain text for documentation and sharing.</p>
+                        <p><strong>⚙️ Customizable View:</strong> Toggle between full and compact views to focus on dialogue or technical details as needed.</p>
+                        <p><strong>Select a conversation from the sidebar to get started!</strong></p>
+                    </div>
+                </div>
+            </main>
+        </div>
+        
+        <footer>
+            <p>Claude Code Chat Log Viewer | v3.2.0 <span id="current-date"></span></p>
+        </footer>
+
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button class="close-btn" id="close-settings">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-group">
+                        <label for="api-key">Anthropic API Key</label>
+                        <input type="password" id="api-key" placeholder="sk-ant-api03-...">
+                        <small>Required for conversation summarization</small>
+                    </div>
+                    <div class="setting-group">
+                        <label for="api-key-storage">Store API Key</label>
+                        <select id="api-key-storage">
+                            <option value="session">Session Only (recommended)</option>
+                            <option value="local">Local Storage</option>
+                        </select>
+                        <small>Session storage clears when browser closes</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-settings" class="save-btn">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
