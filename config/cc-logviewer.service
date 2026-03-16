@@ -1,0 +1,25 @@
+[Unit]
+Description=Claude Code Log Viewer - Web-based conversation viewer
+Documentation=https://github.com/claude-code/cc-logviewer
+After=network.target graphical-session.target
+Wants=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.claude/cc-logviewer/src/backend/server-daemon.py
+WorkingDirectory=%h/.claude/cc-logviewer
+Restart=always
+RestartSec=5
+StandardOutput=append:%h/.claude/cc-logviewer/logs/stdout.log
+StandardError=append:%h/.claude/cc-logviewer/logs/stderr.log
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.claude/cc-logviewer
+
+[Install]
+WantedBy=default.target

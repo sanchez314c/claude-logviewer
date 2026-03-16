@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+.venv/
+*.egg-info/
+*.egg
+
+# Logs
+*.log
+logs/
+
+# Data (generated)
+data/
+
+# OS metadata
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.Spotlight-V100
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build/Distribution
+dist/
+build/
+out/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Project
+archive/
+legacy/
+*.tmp
+.cache/
+coverage/
+
+# Serena
+.serena/
+
+# Backup files
+*.backup.*
