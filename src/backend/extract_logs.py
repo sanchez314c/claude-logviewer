@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from datetime import datetime
 import gzip
+import re
 
 # Configure logging
 logging.basicConfig(
@@ -24,6 +25,51 @@ logging.basicConfig(
     ]
 )
 logger = logging.getLogger(__name__)
+
+
+# ─── security: secret scrubbing ──────────────────────────────────────────────
+# Chat logs routinely contain pasted provider API keys. Redact well-known key
+# formats and KEY=value assignments before anything is written under data/.
+
+SECRET_RE_LIST = [
+    re.compile(r"\bsk-[A-Za-z0-9_\-]{8,}"),                 # sk- style keys (OpenAI/Moonshot/...)
+    re.compile(r"\bpplx-[A-Za-z0-9]{16,}"),                  # Perplexity
+    re.compile(r"\bAIza[0-9A-Za-z_\-]{30,}"),                # Google
+    re.compile(r"\bxox[baprs]-[0-9A-Za-z\-]{10,}"),          # Slack
+    re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}"),              # GitHub tokens
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}"),            # GitHub fine-grained
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),                      # AWS access key ids
+    re.compile(r"(?i)\b[\w.\-]*(?:api[_\-]?key|token|secret)[\w.\-]*\s*[:=]\s*\"?'?[A-Za-z0-9_\-+/=]{8,}"),  # KEY=value / apiKey: value
+]
+SECRET_REDACTED = "[REDACTED]"
+
+
+SENSITIVE_KEY_RE = re.compile(r"(?i)(?:api[_\-]?key|token|secret|password|credential)")
+
+
+def scrub_secrets(obj):
+    """Recursively redact secret-looking strings inside a parsed JSON object.
+
+    Covers both secrets embedded inline in chat text (KEY=value, sk-... tokens)
+    and structured values stored under sensitive-looking dict keys.
+    """
+    if isinstance(obj, str):
+        out = obj
+        for rx in SECRET_RE_LIST:
+            out = rx.sub(SECRET_REDACTED, out)
+        return out
+    if isinstance(obj, list):
+        return [scrub_secrets(x) for x in obj]
+    if isinstance(obj, dict):
+        result = {}
+        for k, v in obj.items():
+            if SENSITIVE_KEY_RE.search(str(k)) and isinstance(v, str) and v:
+                result[k] = SECRET_REDACTED
+            else:
+                result[k] = scrub_secrets(v)
+        return result
+    return obj
+
 
 # State file to track processed files
 STATE_FILE = Path("data/extraction_state.json")
@@ -215,6 +261,8 @@ def extract_conversations():
                 output_file = date_dir / f"{file_path.stem}.json"
 
                 # Write conversations
+                # security: redact API keys before anything lands in data/
+                conversations = scrub_secrets(conversations)
                 with open(output_file, 'w', encoding='utf-8') as f:
                     json.dump(conversations, f, indent=2, ensure_ascii=False)
 
