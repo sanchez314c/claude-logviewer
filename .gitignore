@@ -51,3 +51,5 @@ coverage/
 
 # Backup files
 *.backup.*
+!.env.example
+node_modules/
